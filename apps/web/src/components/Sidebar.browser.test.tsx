@@ -1532,3 +1532,43 @@ describe("sidebar thread project name", () => {
       .toBeInTheDocument();
   });
 });
+
+describe("sidebar hidden project icon", () => {
+  it("hides project icons on project folder headers when projectIcon is hidden in sidebarRowLayout", async () => {
+    using stack = new DisposableStack();
+    const previousSettings = getClientSettings();
+    stack.defer(() => __setClientSettingsForTests(previousSettings));
+    __setClientSettingsForTests({
+      ...DEFAULT_CLIENT_SETTINGS,
+      boringSidebarEnabled: true,
+      sidebarRowLayout: {
+        top: ["projectName", "spacer", "time"],
+        middle: ["title"],
+        bottom: [
+          "environment:wide",
+          "spacer",
+          "terminals",
+          "subagents",
+          "pullRequest",
+          "issues",
+          "agents",
+        ],
+        hidden: ["projectIcon", "branch:wide"],
+      },
+    });
+    const demo = project("demo");
+    vi.mocked(useProjects).mockReturnValue([demo]);
+    vi.mocked(useQuietThreadShells).mockReturnValue([threadShell(demo.id, 0)]);
+    vi.mocked(useThreadRouteTarget).mockReturnValue(null);
+
+    await using screen = await render(
+      <SidebarProvider>
+        <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+      </SidebarProvider>,
+    );
+
+    const folderHeader = screen.getByTestId("sidebar-project-folder").first();
+    await expect.element(folderHeader).toBeVisible();
+    expect(folderHeader.element().querySelector('[data-slot="project-monogram"]')).toBeNull();
+  });
+});

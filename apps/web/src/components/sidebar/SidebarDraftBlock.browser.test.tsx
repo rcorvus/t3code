@@ -7,14 +7,29 @@ import { act, render } from "../../../test/render";
 import { formatAssistantCitationForComposer } from "../../composer-logic";
 import { DraftId, useComposerDraftStore } from "../../composerDraftStore";
 import { SidebarDraftBlock, useSidebarDrafts } from "./SidebarDraftBlock";
-import { DEFAULT_SIDEBAR_ROW_LAYOUT } from "./sidebarRowLayout";
+import {
+  DEFAULT_SIDEBAR_ROW_LAYOUT,
+  resolveSidebarRowLayout,
+  type SidebarRowLayout,
+} from "./sidebarRowLayout";
 
 const NO_TERMINAL_LABELS: ReadonlyMap<string, string> = new Map();
 
 function DraftBlock(props: {
   routeDraftId?: string | null;
   terminalLabels?: ReadonlyMap<string, string>;
+  projectByKey?: ReadonlyMap<
+    string,
+    {
+      id: ProjectId;
+      environmentId: EnvironmentId;
+      title: string;
+      workspaceRoot: string;
+      projectIcon?: null;
+    }
+  >;
   projectDisplayNameByKey?: ReadonlyMap<string, string>;
+  layout?: SidebarRowLayout;
   onFileDropDraft?: (draftId: DraftId, files: File[]) => void;
 }) {
   const routeDraftId = props.routeDraftId ?? null;
@@ -26,10 +41,10 @@ function DraftBlock(props: {
       routeDraftComposer={routeDraftComposer}
       terminalLabels={terminalLabels}
       jumpLabelByDraftId={null}
-      projectByKey={new Map()}
+      projectByKey={(props.projectByKey ?? new Map()) as never}
       projectDisplayNameByKey={props.projectDisplayNameByKey ?? new Map()}
       routeDraftId={routeDraftId}
-      layout={DEFAULT_SIDEBAR_ROW_LAYOUT}
+      layout={props.layout ?? DEFAULT_SIDEBAR_ROW_LAYOUT}
       onNavigateToDraft={vi.fn()}
       onDraftContextMenu={vi.fn()}
       onFileDropDraft={props.onFileDropDraft ?? vi.fn()}
@@ -218,4 +233,64 @@ it("claims file drags so the sidebar folder drop zone leaves them alone", async 
   expect(onFileDropDraft).toHaveBeenCalledWith(draftId, [
     expect.objectContaining({ name: "shot.png" }),
   ]);
+});
+
+it("hides the project icon on draft rows when projectIcon is hidden in sidebarRowLayout", async () => {
+  const initial = useComposerDraftStore.getState();
+  using _store = {
+    [Symbol.dispose]: () => useComposerDraftStore.setState(initial, true),
+  };
+  useComposerDraftStore.setState({
+    draftsByThreadKey: {},
+    draftThreadsByThreadKey: {},
+    logicalProjectDraftThreadKeyByLogicalProjectKey: {},
+  });
+  const environmentId = EnvironmentId.make("draft-icon-environment");
+  const projectId = ProjectId.make("draft-icon-project");
+  const draftId = DraftId.make("draft-icon");
+  const projectKey = `${environmentId}:${projectId}`;
+  initial.setProjectDraftThreadId(scopeProjectRef(environmentId, projectId), draftId, {
+    threadId: ThreadId.make("draft-icon-thread"),
+  });
+  initial.setPrompt(draftId, "Draft without icon");
+  const projectByKey = new Map([
+    [
+      projectKey,
+      {
+        id: projectId,
+        environmentId,
+        title: "demo",
+        workspaceRoot: "/projects/demo",
+        projectIcon: null,
+      },
+    ],
+  ]);
+  const hiddenIconLayout = resolveSidebarRowLayout({
+    top: ["projectName", "spacer", "time"],
+    middle: ["title"],
+    bottom: [
+      "environment:wide",
+      "spacer",
+      "terminals",
+      "subagents",
+      "pullRequest",
+      "issues",
+      "agents",
+    ],
+    hidden: ["projectIcon", "branch:wide"],
+  });
+
+  await using screen = await render(
+    <ul>
+      <DraftBlock
+        projectByKey={projectByKey}
+        projectDisplayNameByKey={new Map([[projectKey, "demo"]])}
+        layout={hiddenIconLayout}
+      />
+    </ul>,
+  );
+
+  const row = screen.getByTestId("sidebar-draft-row");
+  await expect.element(row).toBeInTheDocument();
+  expect(row.element().querySelector('[data-slot="project-monogram"]')).toBeNull();
 });
