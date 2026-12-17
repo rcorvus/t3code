@@ -84,6 +84,10 @@ function formLabel(form: SidebarRowItemForm, m: MessageResolver): string {
       return m(msg("Icon and name"));
     case "compact":
       return m(msg("Icon only"));
+    case "subtle":
+      return m(msg("Subtle"));
+    case "prominent":
+      return m(msg("Prominent"));
   }
 }
 

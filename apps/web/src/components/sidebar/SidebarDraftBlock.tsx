@@ -39,7 +39,11 @@ import {
   sidebarCardHeightRem,
 } from "./SidebarThreadRow";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
-import { resolveSidebarRowLines, type SidebarRowLayout } from "./sidebarRowLayout";
+import {
+  findSidebarRowToken,
+  resolveSidebarRowLines,
+  type SidebarRowLayout,
+} from "./sidebarRowLayout";
 
 /**
  * As tall as a thread card with something for every item on the layout, but never shorter than the
@@ -131,6 +135,7 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
   project: ProjectFaviconProject | null;
   projectIconFallbacks: ReadonlyArray<ProjectFaviconProject>;
   projectDisplayName: string | null;
+  prominentProjectName: boolean;
   isActive: boolean;
   jumpLabel: string | null;
   cardHeight: string;
@@ -253,7 +258,13 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
               />
             ) : null}
             <span
-              className="min-w-0 flex-1 truncate text-xs font-medium text-secondary-label"
+              data-slot="project-name"
+              className={cn(
+                "min-w-0 flex-1 truncate",
+                props.prominentProjectName
+                  ? "text-sm font-bold text-foreground"
+                  : "text-xs font-medium text-secondary-label",
+              )}
               dir={props.projectDisplayName ? textDirection(props.projectDisplayName) : undefined}
             >
               {props.projectDisplayName}
@@ -397,6 +408,8 @@ export const SidebarDraftBlock = memo(function SidebarDraftBlock(props: {
     return null;
   }
   const cardHeight = `${draftCardHeightRem(props.layout)}rem`;
+  const prominentProjectName =
+    findSidebarRowToken(props.layout, "projectName")?.token.form === "prominent";
   return (
     <>
       {drafts.map(({ composer, draftId, session }) => {
@@ -415,6 +428,7 @@ export const SidebarDraftBlock = memo(function SidebarDraftBlock(props: {
               props.projectIconFallbacksByKey?.get(projectKey) ?? EMPTY_PROJECTS
             }
             projectDisplayName={props.projectDisplayNameByKey.get(projectKey) ?? null}
+            prominentProjectName={prominentProjectName}
             isActive={draftId === props.routeDraftId}
             jumpLabel={props.jumpLabelByDraftId?.get(draftId) ?? null}
             cardHeight={cardHeight}

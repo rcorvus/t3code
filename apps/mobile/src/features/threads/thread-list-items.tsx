@@ -2816,7 +2816,14 @@ export function threadRowItemNode(
       ) : null;
     case "projectName":
       return project ? (
-        <Text className={cn("text-xs", tone.text)} numberOfLines={1}>
+        <Text
+          className={cn(
+            token.form === "prominent"
+              ? "text-sm font-semibold text-foreground"
+              : cn("text-xs", tone.text),
+          )}
+          numberOfLines={1}
+        >
           {project.title}
         </Text>
       ) : null;

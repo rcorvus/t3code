@@ -18,16 +18,18 @@ const SIDEBAR_ROW_ITEM_IDS = [
   "spacer",
 ] as const;
 export type SidebarRowItemId = (typeof SIDEBAR_ROW_ITEM_IDS)[number];
-export type SidebarRowItemForm = "wide" | "compact" | "truncate" | "wrap";
+export type SidebarRowItemForm = "wide" | "compact" | "truncate" | "wrap" | "subtle" | "prominent";
 
 /**
  * Items with more than one look; the first form is the default. Environment and branch show as
  * icon and name ("wide") or icon only ("compact"); the title stays on one line ("truncate") or
- * wraps onto a second ("wrap").
+ * wraps onto a second ("wrap"); the project name is small and muted ("subtle") or larger, bold,
+ * and bright ("prominent").
  */
 export const SIDEBAR_ROW_ITEM_FORMS: Partial<
   Record<SidebarRowItemId, ReadonlyArray<SidebarRowItemForm>>
 > = {
+  projectName: ["subtle", "prominent"],
   environment: ["wide", "compact"],
   branch: ["wide", "compact"],
   title: ["truncate", "wrap"],
@@ -117,7 +119,7 @@ export const SIDEBAR_ROW_LAYOUT_GUIDE = [
   "Sidebar rows: `sidebarRowLayout` arranges each thread row in the sidebar and the mobile thread list. `t3_theme_read` returns the layout last set here, or the stock layout; a device's own edits may differ.",
   `Lines: top, middle, bottom, and hidden. List each line's items left to right. Items: ${SIDEBAR_ROW_ITEM_IDS.join(", ")}.`,
   "Place every item once, except spacer, which may repeat and fills free space. The title cannot be hidden.",
-  'Forms: write "id:form". environment and branch take wide (icon and name) or compact (icon only). title takes truncate (one line) or wrap.',
+  'Forms: write "id:form". environment and branch take wide (icon and name) or compact (icon only). title takes truncate (one line) or wrap. projectName takes subtle (small, muted) or prominent (larger, bold, bright).',
   '`keep: ["middle", "bottom"]` gives every row the same height. Without it, a line with nothing to show for a thread folds away.',
   "`agents` is the provider's logo. `time` shows how long ago a thread was active, or its status such as Working.",
   "Each client applies a set once; a later change in that client's Settings wins. `{}` sets the stock layout.",

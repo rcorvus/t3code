@@ -574,7 +574,14 @@ export function SettingsThreadRowsRouteScreen() {
 }
 
 // Icon only comes first, as it is the reason to open the sheet.
-const FORM_ORDER: ReadonlyArray<SidebarRowItemForm> = ["compact", "wide", "truncate", "wrap"];
+const FORM_ORDER: ReadonlyArray<SidebarRowItemForm> = [
+  "compact",
+  "wide",
+  "truncate",
+  "wrap",
+  "subtle",
+  "prominent",
+];
 
 /** Icon only keeps a name, such as a computer's, off the thread list; Title can wrap or not. */
 function ItemFormSheet(props: {
@@ -600,6 +607,10 @@ function ItemFormSheet(props: {
         return gt({ context: "thread title stays on one line" })`One line`;
       case "wrap":
         return gt({ context: "thread title may wrap" })`Wrap to two lines`;
+      case "subtle":
+        return gt({ context: "sidebar project name stays small and muted" })`Subtle`;
+      case "prominent":
+        return gt({ context: "sidebar project name is larger, bold, and brighter" })`Prominent`;
     }
   };
   const name = m(

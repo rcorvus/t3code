@@ -1531,4 +1531,43 @@ describe("sidebar thread project name", () => {
       .element(screen.getByRole("button", { name: "Thread 0, storefront" }))
       .toBeInTheDocument();
   });
+
+  it("renders a prominent project name with data-slot=project-name when projectName:prominent is set", async () => {
+    using stack = new DisposableStack();
+    const previousSettings = getClientSettings();
+    stack.defer(() => __setClientSettingsForTests(previousSettings));
+    __setClientSettingsForTests({
+      ...DEFAULT_CLIENT_SETTINGS,
+      sidebarRowLayout: {
+        top: ["projectIcon", "projectName:prominent", "spacer", "time"],
+        middle: ["title"],
+        bottom: [
+          "environment:wide",
+          "spacer",
+          "terminals",
+          "subagents",
+          "pullRequest",
+          "issues",
+          "agents",
+        ],
+        hidden: ["branch:wide"],
+      },
+    });
+    const demo = project("demo");
+    vi.mocked(useProjects).mockReturnValue([demo]);
+    vi.mocked(useQuietThreadShells).mockReturnValue([threadShell(demo.id, 0)]);
+    vi.mocked(useThreadRouteTarget).mockReturnValue(null);
+
+    await using screen = await render(
+      <SidebarProvider>
+        <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+      </SidebarProvider>,
+    );
+
+    await expect.element(screen.getByText("Thread 0").first()).toBeVisible();
+    const projectName = document.querySelector('[data-thread-item] [data-slot="project-name"]');
+    expect(projectName?.textContent).toBe("demo");
+    expect(projectName?.className).toContain("font-bold");
+    expect(projectName?.className).toContain("text-foreground");
+  });
 });

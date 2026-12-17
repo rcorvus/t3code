@@ -299,9 +299,10 @@ export function renderThreadRowToken(
       if (!content.project?.title) return null;
       return (
         <Text
-          fontSize={13}
+          fontSize={token.form === "prominent" ? 14 : 13}
+          {...(token.form === "prominent" ? { fontWeight: "bold" as const } : {})}
           lineHeight={METADATA_LINE_HEIGHT}
-          color={tertiary}
+          color={token.form === "prominent" ? foreground : tertiary}
           numberOfLines={1}
           iosRenderer="core-text"
           ellipsizeMode="tail"

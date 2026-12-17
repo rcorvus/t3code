@@ -124,6 +124,7 @@ export const THEME_CSS_HOOKS = [
     selector: '[data-slot="project-monogram"]',
     styles: "project icon with letters; its svg holds the tile",
   },
+  { selector: '[data-slot="project-name"]', styles: "sidebar project name" },
   { selector: "[data-chat-header]", styles: "chat header" },
   { selector: '[data-workspace-area="conversation"]', styles: "chat area, behind the messages" },
   { selector: ".messages-timeline-scroll", styles: "chat scroller" },

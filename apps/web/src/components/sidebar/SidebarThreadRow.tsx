@@ -1654,8 +1654,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       case "projectName":
         return props.projectDisplayName ? (
           <span
+            data-slot="project-name"
             className={cn(
-              "truncate font-normal text-secondary-label text-xs",
+              "truncate",
+              token.form === "prominent"
+                ? "text-sm font-bold text-foreground"
+                : "font-normal text-secondary-label text-xs",
               sidebarRowItemFlexClassName(token, titleStretches),
             )}
             dir={textDirection(props.projectDisplayName)}

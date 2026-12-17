@@ -551,14 +551,22 @@ function DraggableChip(props: {
 /** What each form is called, for the chip and its menu. */
 function useFormLabel() {
   const gt = useGT();
-  return (form: SidebarRowItemForm) =>
-    form === "compact"
-      ? gt`Icon only`
-      : form === "wide"
-        ? gt`Icon and name`
-        : form === "truncate"
-          ? gt({ context: "thread title stays on one line" })`One line`
-          : gt({ context: "thread title may wrap" })`Wrap to two lines`;
+  return (form: SidebarRowItemForm) => {
+    switch (form) {
+      case "compact":
+        return gt`Icon only`;
+      case "wide":
+        return gt`Icon and name`;
+      case "truncate":
+        return gt({ context: "thread title stays on one line" })`One line`;
+      case "wrap":
+        return gt({ context: "thread title may wrap" })`Wrap to two lines`;
+      case "subtle":
+        return gt({ context: "sidebar project name stays small and muted" })`Subtle`;
+      case "prominent":
+        return gt({ context: "sidebar project name is larger, bold, and brighter" })`Prominent`;
+    }
+  };
 }
 
 /** Icon only keeps a name, such as a computer's, off the sidebar; hover still shows it. */

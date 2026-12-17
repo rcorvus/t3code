@@ -51,6 +51,7 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
   group: SidebarProjectSnapshot;
   collapsed: boolean;
   hiddenThreads: readonly EnvironmentThreadShell[];
+  prominentProjectName?: boolean | undefined;
   onDragProject: ((key: string | null) => void) | undefined;
   draggedProject: SidebarProjectSnapshot | undefined;
   onDropProject: (group: SidebarProjectSnapshot) => void;
@@ -147,13 +148,19 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
         <SharedTooltipTrigger
           render={
             <span
+              data-slot="project-name"
               ref={(name) => {
                 if (name === null) return;
                 return observeResize(name, () =>
                   setCutOffName(name.scrollWidth > name.clientWidth ? group.displayName : null),
                 );
               }}
-              className="min-w-0 flex-1 truncate text-sm font-medium text-sidebar-foreground/90"
+              className={cn(
+                "min-w-0 flex-1 truncate",
+                props.prominentProjectName
+                  ? "text-base leading-5 font-bold text-foreground"
+                  : "text-sm font-medium text-sidebar-foreground/90",
+              )}
               dir={textDirection(group.displayName)}
             />
           }
